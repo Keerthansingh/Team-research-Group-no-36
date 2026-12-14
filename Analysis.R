@@ -9,6 +9,31 @@ if (!file.exists(data_file)) data_file <- file.choose()
 fifa <- read.csv(data_file, stringsAsFactors = FALSE)
 fifa <- fifa[, c("overall", "wage_eur")]
 
+# ---- 2. Descriptive statistics ----------------------------------------------
+cat("Summary of overall:\n");  print(summary(fifa$overall))
+cat("SD overall:", round(sd(fifa$overall), 2), "\n\n")
+cat("Summary of wage_eur:\n"); print(summary(fifa$wage_eur))
+cat("SD wage_eur:", round(sd(fifa$wage_eur), 1), "\n\n")
+
+# ---- 3. Visualisation 1: scatterplot (main plot for a correlation RQ) -------
+png("fig1_scatter.png", width = 1800, height = 1200, res = 220)
+par(mar = c(5, 7.5, 4, 2))
+plot(fifa$overall, fifa$wage_eur,
+     xlim = c(40, 100), ylim = c(0, 620000),
+     pch = 16, col = rgb(0.12, 0.35, 0.65, 0.25), cex = 0.7,
+     xlab = "Overall rating (0-100)", ylab = "",
+     main = "Player wage against overall rating, FIFA 20 (n = 16,042)",
+     yaxt = "n")
+axis(2, at = seq(0, 600000, 100000),
+     labels = format(seq(0, 600000, 100000), big.mark = ",", scientific = FALSE),
+     las = 1)
+title(ylab = "Wage (EUR)", line = 5.5)
+lines(lowess(fifa$overall, fifa$wage_eur, f = 0.3), col = "red", lwd = 2.5)
+legend("topleft", legend = c("Player", "LOWESS trend"),
+       pch = c(16, NA), lty = c(NA, 1), lwd = c(NA, 2.5),
+       col = c(rgb(0.12, 0.35, 0.65, 0.6), "red"), bty = "n")
+dev.off()
+
 # ---- 4. Visualisation 2: histogram of wage with normal curve overlay --------
 png("fig2_hist_wage.png", width = 1800, height = 1200, res = 220)
 par(mar = c(5, 6, 4, 2))
