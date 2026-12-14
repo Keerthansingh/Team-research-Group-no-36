@@ -9,6 +9,31 @@ if (!file.exists(data_file)) data_file <- file.choose()
 fifa <- read.csv(data_file, stringsAsFactors = FALSE)
 fifa <- fifa[, c("overall", "wage_eur")]
 
+# ---- 4. Visualisation 2: histogram of wage with normal curve overlay --------
+png("fig2_hist_wage.png", width = 1800, height = 1200, res = 220)
+par(mar = c(5, 6, 4, 2))
+bw <- 15000                                   # bin width (EUR)
+h <- hist(fifa$wage_eur, breaks = seq(0, 600000, by = bw),
+          xlim = c(-50000, 600000), ylim = c(0, 14000), col = "grey80", border = "white",
+          xlab = "Wage (EUR)", ylab = "", las = 1,
+          main = "Distribution of player wage with normal curve overlay",
+          xaxt = "n")
+title(ylab = "Number of players", line = 4.5)
+axis(1, at = seq(0, 600000, 100000),
+     labels = format(seq(0, 600000, 100000), big.mark = ",", scientific = FALSE))
+# normal curve with the same mean and SD, scaled to counts per bin
+xx <- seq(-50000, 600000, length.out = 500)
+lines(xx, dnorm(xx, mean(fifa$wage_eur), sd(fifa$wage_eur)) * nrow(fifa) * bw,
+      col = "blue", lwd = 2.5)
+abline(v = c(mean(fifa$wage_eur), median(fifa$wage_eur)),
+       col = c("red", "darkgreen"), lty = c(2, 3), lwd = 2)
+legend("topright",
+       legend = c("Normal curve (same mean and SD)",
+                  paste0("Mean = ", format(round(mean(fifa$wage_eur)), big.mark = ",")),
+                  paste0("Median = ", format(median(fifa$wage_eur), big.mark = ","))),
+       col = c("blue", "red", "darkgreen"), lty = c(1, 2, 3), lwd = 2, bty = "n")
+dev.off()
+
 # ---- 6. Skewness check (supports choice of non-parametric test) -------------
 skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
 cat("Skewness of wage_eur:", round(skew(fifa$wage_eur), 2),
